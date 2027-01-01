@@ -1,10 +1,11 @@
 import { ArrowDown, CirclePlay } from "lucide-react";
+import { HeroAtmosphere } from "@/components/atmosphere/HeroAtmosphere";
 import { FacebookButton } from "@/components/common/FacebookButton";
 import { FlipCountdown } from "@/components/common/FlipCountdown";
 import { MoonGlow } from "@/components/common/MoonGlow";
 import { NightImage } from "@/components/common/NightImage";
 import { Magnetic } from "@/components/motion/Magnetic";
-import { countdownUnits, heroText, siteConfig } from "@/lib/data";
+import { countdownUnits, ghostWalkers, heroText, siteConfig } from "@/lib/data";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
 /** How far a layer lags behind the page while the hero scrolls away. */
@@ -36,8 +37,9 @@ export function HeroSection() {
       </div>
       <div className="absolute inset-x-0 bottom-[10%] h-[58%]" aria-hidden>
         <div className="fog-bank fog-drift-slow inset-y-0" />
-        <div className="fog-bank fog-drift inset-y-0 top-1/4 opacity-70" />
+        <div className="fog-bank fog-drift inset-y-0 top-1/4 opacity-70 max-md:hidden" />
       </div>
+      <HeroAtmosphere walkers={ghostWalkers} />
       <div className="film-grain" aria-hidden />
       <div
         className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-background via-background/70 to-transparent"
@@ -47,7 +49,7 @@ export function HeroSection() {
       <div className="shell relative flex flex-1 flex-col items-center justify-end pt-[22svh] pb-10 text-center">
         <h1
           id="hero-title"
-          className="rise-in font-heading text-[clamp(4.75rem,min(18vw,24svh),15rem)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap text-shadow-[0_6px_60px_var(--night)]"
+          className="rise-in font-heading text-[clamp(4.75rem,min(18vw,24svh),15rem)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap text-shadow-[0_-1px_2px_oklch(0.97_0.02_247/.55),0_6px_60px_var(--night)] md:text-shadow-[0_-1px_2px_oklch(0.97_0.02_247/.55),0_0_44px_oklch(0.85_0.03_247/.28),0_6px_60px_var(--night)]"
         >
           {siteConfig.name}
         </h1>
@@ -70,11 +72,13 @@ export function HeroSection() {
             <p className="font-medium">{heroText.countdownTitle}</p>
             <p className="type-meta text-sm">{heroText.countdownNote}</p>
           </div>
-          <FlipCountdown
-            schedule={siteConfig.schedule}
-            units={countdownUnits}
-            label={heroText.countdownTitle}
-          />
+          <div className="lantern-glow">
+            <FlipCountdown
+              schedule={siteConfig.schedule}
+              units={countdownUnits}
+              label={heroText.countdownTitle}
+            />
+          </div>
           <a
             href="#episodes"
             className="link-line hidden items-center gap-2 text-muted-foreground transition-colors hover:text-foreground md:inline-flex"

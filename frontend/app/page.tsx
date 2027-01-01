@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WetGround } from "@/components/atmosphere/WetGround";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { CharactersSection } from "@/components/sections/CharactersSection";
 import { EpisodesSection } from "@/components/sections/EpisodesSection";
@@ -21,6 +22,7 @@ export default async function HomePage() {
   return (
     <PageTransition>
       <HeroSection />
+      <WetGround />
       <EpisodesSection episodes={episodes} />
       <CharactersSection characters={characters} />
       <RulesSection rules={rules} />

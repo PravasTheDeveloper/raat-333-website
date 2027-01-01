@@ -11,6 +11,7 @@ import type {
   EpisodeFilter,
   EpisodeStatus,
   FaqItem,
+  GhostWalker,
   NavLink,
   Rule,
 } from "./types";
@@ -361,6 +362,65 @@ export const characters: Character[] = [
     description:
       "তিরিশ বছর ধরে একই নৌকা, একই ঘাট। রাতে খেয়া পার করেন, কিন্তু যাত্রীর পায়ের দিকে না তাকিয়ে নৌকায় তোলেন না।",
     portraitUrl: demoImage("raat333-n33", 800, 1000),
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Ghosts walking through the hero                                     */
+/* ------------------------------------------------------------------ */
+
+/** Placeholder artwork. Swap imageUrl and lookImageUrl for the real characters. */
+export const ghostWalkers: GhostWalker[] = [
+  {
+    id: "nishi",
+    imageUrl: "/ghosts/nishi-walk.webp",
+    lookImageUrl: "/ghosts/nishi-look.webp",
+    width: 480,
+    height: 960,
+    size: 46,
+    bottom: 19,
+    // Stays faint behind the title, so the text is always readable.
+    path: [
+      { x: -12, fade: 0 },
+      { x: 3, fade: 0.74, look: 6 },
+      { x: 22, fade: 0.1 },
+      { x: 66, fade: 0.1 },
+      { x: 83, fade: 0.74, look: 5 },
+      { x: 102, fade: 0 },
+    ],
+    speed: 2.2,
+    delay: 0.3,
+    rest: 6,
+    gait: "glide",
+    mobile: {
+      size: 29,
+      bottom: 52,
+      path: [
+        { x: -30, fade: 0 },
+        { x: 4, fade: 0.7, look: 5 },
+        { x: 62, fade: 0.7, look: 4 },
+        { x: 104, fade: 0 },
+      ],
+      speed: 4,
+    },
+  },
+  {
+    id: "tuku",
+    imageUrl: "/ghosts/tuku-walk.webp",
+    lookImageUrl: "/ghosts/tuku-look.webp",
+    width: 360,
+    height: 463,
+    size: 23,
+    bottom: 18,
+    path: [
+      { x: 101, fade: 0 },
+      { x: 84, fade: 0.74, look: 5 },
+      { x: 70, fade: 0 },
+    ],
+    speed: 1.7,
+    delay: 5,
+    rest: 16,
+    gait: "step",
   },
 ];
 
