@@ -1,0 +1,8 @@
+# Applies to every folder, including the future backend
+node_modules/
+.env*
+!.env.example
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+*.log
