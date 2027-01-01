@@ -5,32 +5,17 @@ import { siteConfig, uiText } from "@/lib/data";
 interface FacebookButtonProps
   extends Omit<React.ComponentProps<typeof Button>, "asChild" | "children" | "onClick"> {
   label: string;
-  href?: string;
-  /** Read after the label, for example the episode title. */
-  context?: string;
   icon?: React.ReactNode;
-  onClick?: () => void;
 }
 
-/** Every call to action on the site goes through this link to Facebook. */
-export function FacebookButton({
-  label,
-  href = siteConfig.facebookUrl,
-  context,
-  icon,
-  onClick,
-  size = "touch",
-  ...props
-}: FacebookButtonProps) {
+/** General call to action: opens the series' Facebook page. */
+export function FacebookButton({ label, icon, size = "touch", ...props }: FacebookButtonProps) {
   return (
     <Button asChild size={size} {...props}>
-      <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+      <a href={siteConfig.facebookUrl} target="_blank" rel="noopener noreferrer">
         {icon}
         {label}
-        <span className="sr-only">
-          {context ? `: ${context} ` : " "}
-          {uiText.opensNewTab}
-        </span>
+        <span className="sr-only"> {uiText.opensNewTab}</span>
         {!icon && <ArrowUpRight aria-hidden />}
       </a>
     </Button>

@@ -8,7 +8,7 @@
 import { cacheLife } from "next/cache";
 import { API_URL } from "./config";
 import * as local from "./data";
-import type { Character, Episode, FaqItem, Ghost, Rule } from "./types";
+import type { Character, Episode, FaqItem, Rule } from "./types";
 
 async function load<T>(path: string, fallback: T): Promise<T> {
   if (!API_URL) return fallback;
@@ -31,12 +31,6 @@ export async function getCharacters(): Promise<Character[]> {
   "use cache";
   cacheLife("minutes");
   return load("/characters", local.characters);
-}
-
-export async function getGhosts(): Promise<Ghost[]> {
-  "use cache";
-  cacheLife("minutes");
-  return load("/ghosts", local.ghosts);
 }
 
 export async function getRules(): Promise<Rule[]> {

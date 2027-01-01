@@ -1,42 +1,43 @@
 import Link from "next/link";
-import { FacebookButton } from "@/components/common/FacebookButton";
-import { Reveal } from "@/components/motion/Reveal";
-import { Separator } from "@/components/ui/separator";
 import { footerText, navLinks, siteConfig, uiText } from "@/lib/data";
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-night pt-20 pb-10">
-      <div className="fog-bank top-0 h-80 opacity-20" aria-hidden />
-      <div className="shell relative">
-        <Reveal className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-          <div>
-            <p className="font-heading text-[clamp(3rem,11vw,8rem)] leading-[1.2] font-extrabold text-primary">
-              {footerText.warning}
-            </p>
-            <p className="text-lg text-muted-foreground">{footerText.warningNote}</p>
-          </div>
-          <FacebookButton label={siteConfig.handle} variant="glass" className="md:mb-2" />
-        </Reveal>
+    <footer className="relative overflow-hidden border-t border-moon/8 bg-night">
+      <div className="fog-bank bottom-0 h-4/5 opacity-30" aria-hidden />
+      <div className="shell relative pt-16 pb-10 sm:pt-20">
+        <p className="font-heading text-[clamp(2rem,4vw,3rem)] leading-[1.25] font-bold tracking-[-0.02em]">
+          {footerText.warning}
+        </p>
+        <p className="type-lead mt-1">{footerText.warningNote}</p>
 
-        <Separator className="my-10" />
-
-        <div className="flex flex-col gap-6 text-muted-foreground md:flex-row md:items-center md:justify-between">
+        <div className="mt-12 flex flex-col gap-8 border-t pt-8 text-muted-foreground md:flex-row md:items-center md:justify-between">
           <nav aria-label={uiText.footerNav}>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <ul className="flex flex-wrap gap-x-8 gap-y-3">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="focus-glow inline-block py-1 transition-colors hover:text-foreground"
+                    className="link-line inline-block transition-colors hover:text-foreground"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
+              <li>
+                <a
+                  href={siteConfig.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-line inline-block text-foreground"
+                >
+                  {siteConfig.handle}
+                  <span className="sr-only"> {uiText.opensNewTab}</span>
+                </a>
+              </li>
             </ul>
           </nav>
-          <p>{footerText.copyright}</p>
+          <p className="text-sm">{footerText.copyright}</p>
         </div>
       </div>
     </footer>

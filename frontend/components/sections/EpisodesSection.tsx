@@ -1,89 +1,66 @@
-"use client";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Section } from "@/components/common/Section";
+import { ComingSoonCard } from "@/components/episodes/ComingSoonCard";
+import { EpisodeCard } from "@/components/episodes/EpisodeCard";
+import { EpisodeDialogHost } from "@/components/episodes/EpisodeDialogHost";
+import { Reveal } from "@/components/motion/Reveal";
+import { episodesText } from "@/lib/data";
+import { forDialog, groupEpisodes } from "@/lib/episodes";
+import type { Episode } from "@/lib/types";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { EpisodeCard } from "@/components/common/EpisodeCard";
-import { EpisodeDialog } from "@/components/common/EpisodeDialog";
-import { SectionHeading } from "@/components/common/SectionHeading";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { episodeFilters, episodesText } from "@/lib/data";
-import type { Episode, EpisodeFilter } from "@/lib/types";
-import { setFilter } from "@/store/episodesSlice";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+const LATEST = 2;
+const NEXT = 3;
 
-interface EpisodesSectionProps {
-  episodes: Episode[];
-  headingAs?: "h1" | "h2";
-}
-
-export function EpisodesSection({ episodes, headingAs }: EpisodesSectionProps) {
-  const filter = useAppSelector((state) => state.episodes.filter);
-  const dispatch = useAppDispatch();
-  const visible = episodes.filter((episode) => filter === "all" || episode.status === filter);
+/** Home page: the newest episodes large, then the next ones still locked. */
+export function EpisodesSection({ episodes }: { episodes: Episode[] }) {
+  const { published, upcoming } = groupEpisodes(episodes);
 
   return (
-    <section id="episodes" aria-labelledby="episodes-title" className="shell py-20 sm:py-28">
-      <Tabs
-        value={filter}
-        onValueChange={(value) => dispatch(setFilter(value as EpisodeFilter))}
-        className="gap-10"
-      >
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <SectionHeading
-            id="episodes-title"
-            as={headingAs}
-            title={episodesText.title}
-            subtitle={episodesText.subtitle}
-          />
-          <TabsList
-            aria-label={episodesText.filterLabel}
-            className="shrink-0 rounded-full p-1 group-data-horizontal/tabs:h-12"
-          >
-            {episodeFilters.map((option) => (
-              <TabsTrigger
-                key={option.value}
-                value={option.value}
-                className="rounded-full px-5 text-base dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground"
-              >
-                {option.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
+    <Section
+      id="episodes"
+      title={episodesText.title}
+      subtitle={episodesText.subtitle}
+      action={
+        <Link
+          href="/episodes"
+          prefetch
+          className="link-line inline-flex items-center gap-2 text-moon"
+        >
+          {episodesText.seeAll}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      }
+    >
+      <ul className="grid gap-6 md:grid-cols-2 lg:gap-8">
+        {published.slice(0, LATEST).map((episode, index) => (
+          <Reveal as="li" key={episode.slug} index={index}>
+            <EpisodeCard
+              episode={episode}
+              sizes="(min-width: 1280px) 552px, (min-width: 768px) 46vw, 92vw"
+            />
+          </Reveal>
+        ))}
+      </ul>
 
-        <TabsContent value={filter} className="text-base">
-          {visible.length === 0 ? (
-            <p className="py-16 text-center text-lg text-muted-foreground">{episodesText.empty}</p>
-          ) : (
-            <motion.ul layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              <AnimatePresence mode="popLayout">
-                {visible.map((episode, index) => (
-                  <motion.li
-                    key={episode.slug}
-                    data-reveal
-                    layout
-                    initial={{ opacity: 0, y: 32 }}
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                      transition: {
-                        duration: 0.7,
-                        ease: [0.22, 1, 0.36, 1],
-                        delay: (index % 3) * 0.08,
-                      },
-                    }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.25 } }}
-                    transition={{ layout: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-                  >
-                    <EpisodeCard episode={episode} />
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </motion.ul>
-          )}
-        </TabsContent>
-      </Tabs>
-      <EpisodeDialog episodes={episodes} />
-    </section>
+      {upcoming.length > 0 && (
+        <>
+          <Reveal className="mt-20 mb-10 sm:mt-28">
+            <h3 className="font-heading text-3xl leading-[1.25] font-bold tracking-[-0.02em]">
+              {episodesText.upcomingTitle}
+            </h3>
+            <p className="type-lead mt-2">{episodesText.upcomingSubtitle}</p>
+          </Reveal>
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+            {upcoming.slice(0, NEXT).map((episode, index) => (
+              <Reveal as="li" key={episode.slug} index={index}>
+                <ComingSoonCard episode={episode} />
+              </Reveal>
+            ))}
+          </ul>
+        </>
+      )}
+      <EpisodeDialogHost episodes={forDialog(episodes)} />
+    </Section>
   );
 }

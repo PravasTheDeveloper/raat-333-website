@@ -1,4 +1,4 @@
-import { SectionHeading } from "@/components/common/SectionHeading";
+import { Section } from "@/components/common/Section";
 import { Reveal } from "@/components/motion/Reveal";
 import {
   Accordion,
@@ -11,26 +11,27 @@ import type { FaqItem } from "@/lib/types";
 
 export function FaqSection({ faqs }: { faqs: FaqItem[] }) {
   return (
-    <section
+    <Section
       id="faq"
-      aria-labelledby="faq-title"
-      className="shell grid gap-8 py-20 sm:py-28 lg:grid-cols-[2fr_3fr] lg:gap-16"
+      title={faqText.title}
+      subtitle={faqText.subtitle}
+      layout="split"
+      className="bg-night"
     >
-      <SectionHeading id="faq-title" title={faqText.title} subtitle={faqText.subtitle} />
       <Reveal>
-        <Accordion type="single" collapsible>
+        <Accordion type="single" collapsible className="border-y">
           {faqs.map((faq) => (
             <AccordionItem key={faq.id} value={faq.id}>
-              <AccordionTrigger className="cursor-pointer items-center gap-4 py-5 text-xl font-semibold hover:text-primary hover:no-underline **:data-[slot=accordion-trigger-icon]:size-5">
+              <AccordionTrigger className="cursor-pointer items-center gap-6 rounded-md py-6 font-heading text-xl font-medium hover:text-primary hover:no-underline sm:text-2xl **:data-[slot=accordion-trigger-icon]:size-5">
                 {faq.question}
               </AccordionTrigger>
-              <AccordionContent className="max-w-prose pb-6 text-lg text-muted-foreground">
+              <AccordionContent className="type-lead max-w-prose pb-7">
                 {faq.answer}
               </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
       </Reveal>
-    </section>
+    </Section>
   );
 }

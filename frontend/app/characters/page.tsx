@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { CharacterSelector } from "@/components/common/CharacterSelector";
+import { PageHeader } from "@/components/common/PageHeader";
 import { PageTransition } from "@/components/motion/PageTransition";
-import { CharactersSection } from "@/components/sections/CharactersSection";
-import { GhostsSection } from "@/components/sections/GhostsSection";
-import { getCharacters, getGhosts } from "@/lib/api";
+import { RulesSection } from "@/components/sections/RulesSection";
+import { getCharacters, getRules } from "@/lib/api";
 import { charactersText } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -12,12 +13,19 @@ export const metadata: Metadata = {
 };
 
 export default async function CharactersPage() {
-  const [characters, ghosts] = await Promise.all([getCharacters(), getGhosts()]);
+  const [characters, rules] = await Promise.all([getCharacters(), getRules()]);
 
   return (
     <PageTransition>
-      <CharactersSection characters={characters} headingAs="h1" />
-      <GhostsSection ghosts={ghosts} />
+      <PageHeader title={charactersText.title} subtitle={charactersText.subtitle} />
+      {characters.length > 0 && (
+        <section aria-label={charactersText.title} className="shell pb-20 sm:pb-28 lg:pb-36">
+          <CharacterSelector characters={characters} label={charactersText.selectorLabel} />
+        </section>
+      )}
+      <div className="bg-night">
+        <RulesSection rules={rules} />
+      </div>
     </PageTransition>
   );
 }

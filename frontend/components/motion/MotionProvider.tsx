@@ -1,12 +1,17 @@
 "use client";
 
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
 
-/** "user" turns off movement for visitors who prefer reduced motion. */
+const loadFeatures = () => import("./features").then((module) => module.default);
+
+/**
+ * LazyMotion keeps the animation engine out of the first download. Use `m` from
+ * "framer-motion/m" in components; `motion` would pull the full engine back in.
+ */
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
-      {children}
-    </MotionConfig>
+    <LazyMotion features={loadFeatures} strict>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LazyMotion>
   );
 }

@@ -9,7 +9,6 @@ export const metadata: Metadata = { title: notFoundText.title };
 export default function NotFound() {
   return (
     <LostScene
-      code={notFoundText.code}
       title={notFoundText.title}
       description={notFoundText.description}
     >

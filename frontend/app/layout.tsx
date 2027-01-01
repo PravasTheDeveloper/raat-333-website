@@ -3,20 +3,22 @@ import { Baloo_Da_2, Hind_Siliguri } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { MotionProvider } from "@/components/motion/MotionProvider";
-import { Toaster } from "@/components/ui/sonner";
 import { siteConfig, uiText } from "@/lib/data";
 import { StoreProvider } from "@/store/StoreProvider";
 import "./globals.css";
 
+// Only the Bengali files are preloaded; the browser fetches the Latin ones if it needs them.
 const hindSiliguri = Hind_Siliguri({
   variable: "--font-hind",
-  subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
+  subsets: ["bengali"],
+  weight: ["400", "600"],
+  display: "swap",
 });
 
 const balooDa = Baloo_Da_2({
   variable: "--font-baloo",
-  subsets: ["bengali", "latin"],
+  subsets: ["bengali"],
+  display: "swap",
 });
 
 const defaultTitle = `${siteConfig.name} | ${siteConfig.tagline}`;
@@ -38,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a1020",
+  themeColor: "#080d19",
   colorScheme: "dark",
 };
 
@@ -62,10 +64,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <Footer />
-            <Toaster theme="dark" position="bottom-center" />
           </MotionProvider>
         </StoreProvider>
-        <div className="film-grain" aria-hidden />
       </body>
     </html>
   );

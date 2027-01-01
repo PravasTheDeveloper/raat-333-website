@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCountdown } from "@/hooks/useCountdown";
-import { heroText, siteConfig } from "@/lib/data";
+import { useDailyCountdown } from "@/hooks/useCountdown";
 import { toBn } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +31,7 @@ function Half({ value, side }: { value: string; side: "top" | "bottom" }) {
   );
 }
 
+/** The top half of the old number falls, then the bottom half of the new one lands. */
 function FlipCard({ value }: { value: string }) {
   const [shown, setShown] = useState({ current: value, previous: value });
   if (shown.current !== value) {
@@ -46,58 +45,50 @@ function FlipCard({ value }: { value: string }) {
       <Half value={previous} side="bottom" />
       {current !== previous && (
         <span key={current} className="absolute inset-0 block transform-3d">
-          <motion.span
-            className="absolute inset-0 block origin-center backface-hidden"
-            initial={{ rotateX: 0 }}
-            animate={{ rotateX: -90 }}
-            transition={{ duration: 0.26, ease: "easeIn" }}
-          >
+          <span className="flip-out absolute inset-0 block backface-hidden">
             <Half value={previous} side="top" />
-          </motion.span>
-          <motion.span
-            className="absolute inset-0 block origin-center backface-hidden"
-            initial={{ rotateX: 90 }}
-            animate={{ rotateX: 0 }}
-            transition={{ duration: 0.3, ease: "easeOut", delay: 0.26 }}
-          >
+          </span>
+          <span className="flip-in absolute inset-0 block backface-hidden">
             <Half value={current} side="bottom" />
-          </motion.span>
+          </span>
         </span>
       )}
     </span>
   );
 }
 
-export function FlipCountdown() {
-  const countdown = useCountdown(siteConfig.schedule);
-  const { hours, minutes, seconds } = heroText.countdownUnits;
-  const units = [
-    { key: "hours", label: hours, value: countdown?.hours },
-    { key: "minutes", label: minutes, value: countdown?.minutes },
-    { key: "seconds", label: seconds, value: countdown?.seconds },
+interface FlipCountdownProps {
+  schedule: { hour: number; minute: number; utcOffsetMinutes: number };
+  units: { hours: string; minutes: string; seconds: string };
+  label: string;
+}
+
+/** Split-flap clock counting down to the daily release. */
+export function FlipCountdown({ schedule, units, label }: FlipCountdownProps) {
+  const time = useDailyCountdown(schedule);
+  const cards = [
+    { unit: units.hours, value: time?.hours },
+    { unit: units.minutes, value: time?.minutes },
+    { unit: units.seconds, value: time?.seconds },
   ];
-  const spoken = countdown
-    ? `${heroText.countdownTitle}: ${toBn(countdown.hours)} ${hours} ${toBn(countdown.minutes)} ${minutes}`
-    : heroText.countdownTitle;
+  const spoken = time
+    ? `${label}: ${toBn(time.hours)} ${units.hours} ${toBn(time.minutes)} ${units.minutes}`
+    : label;
 
   return (
-    <div>
-      <p className="mb-3 text-lg font-medium">{heroText.countdownTitle}</p>
-      <div role="timer" aria-label={spoken}>
-        <div className="flex gap-3" aria-hidden>
-          {units.map((unit) => (
-            <div key={unit.key} className="text-center">
-              {unit.value === undefined ? (
-                <Skeleton className={cn("rounded-xl", CARD)} />
-              ) : (
-                <FlipCard value={toBn(unit.value, 2)} />
-              )}
-              <span className="mt-1.5 block text-sm text-muted-foreground">{unit.label}</span>
-            </div>
-          ))}
-        </div>
+    <div role="timer" aria-label={spoken}>
+      <div className="flex gap-3" aria-hidden>
+        {cards.map(({ unit, value }) => (
+          <div key={unit} className="text-center">
+            {value === undefined ? (
+              <Skeleton className={cn("rounded-xl", CARD)} />
+            ) : (
+              <FlipCard value={toBn(value, 2)} />
+            )}
+            <span className="mt-1.5 block text-sm text-muted-foreground">{unit}</span>
+          </div>
+        ))}
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">{heroText.countdownNote}</p>
     </div>
   );
 }
